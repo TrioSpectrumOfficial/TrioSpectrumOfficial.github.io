@@ -74,13 +74,16 @@
 
 <p>Ensemble italiano di Bayan</p>
 
-<button id="musicButton" class="hero-music-button"
-        type="button" aria-label="Riproduci la musica"
-        title="Riproduci la musica">
-    <span class="music-symbol" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span>
-    </span>
-</button>
+<div class="hero-music-player">
+    <button id="musicButton" class="hero-music-button"
+            type="button" aria-label="Riproduci musica">
+        <span class="player-icon"></span>
+    </button>
+
+    <div class="music-progress">
+        <div id="musicProgressFill"></div>
+    </div>
+</div>
 
 <img src="images/images/images/trio-spectrum.jpg"
      alt="Trio Spectrum"
@@ -796,97 +799,114 @@ Facebook
 
 
 <style>
+.hero-music-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin: 20px auto 28px;
+}
+
 #musicButton.hero-music-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    margin: 18px auto 24px;
-    padding: 0;
+    width: 54px;
+    height: 54px;
+    border: 1.5px solid #c5ad78;
+    border-radius: 50%;
     background: transparent;
-    border: none;
-    cursor: pointer;
-}
-
-.music-symbol {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    height: 24px;
+    cursor: pointer;
+    transition: all 0.3s ease;
 }
 
-.music-symbol span {
-    display: block;
-    width: 2px;
-    height: 8px;
+.player-icon {
+    width: 0;
+    height: 0;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-left: 14px solid #c5ad78;
+    margin-left: 4px;
+    transition: all 0.2s ease;
+}
+
+#musicButton.is-playing .player-icon {
+    width: 13px;
+    height: 17px;
+    border: none;
+    margin-left: 0;
+    position: relative;
+}
+
+#musicButton.is-playing .player-icon::before,
+#musicButton.is-playing .player-icon::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 4px;
+    height: 17px;
     background: #c5ad78;
-    border-radius: 2px;
+    border-radius: 1px;
 }
 
-.music-symbol span:nth-child(2),
-.music-symbol span:nth-child(4) {
-    height: 15px;
+#musicButton.is-playing .player-icon::before {
+    left: 0;
 }
 
-.music-symbol span:nth-child(3) {
-    height: 21px;
+#musicButton.is-playing .player-icon::after {
+    right: 0;
 }
 
-#musicButton.is-playing .music-symbol span {
-    animation: spectrumSound 0.8s ease-in-out infinite alternate;
+#musicButton:hover {
+    background: rgba(197, 173, 120, 0.12);
+    transform: scale(1.06);
 }
 
-#musicButton.is-playing .music-symbol span:nth-child(2) {
-    animation-delay: 0.2s;
+.music-progress {
+    width: 130px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 5px;
+    overflow: hidden;
 }
 
-#musicButton.is-playing .music-symbol span:nth-child(3) {
-    animation-delay: 0.4s;
-}
-
-#musicButton.is-playing .music-symbol span:nth-child(4) {
-    animation-delay: 0.15s;
-}
-
-#musicButton.is-playing .music-symbol span:nth-child(5) {
-    animation-delay: 0.3s;
-}
-
-@keyframes spectrumSound {
-    from { transform: scaleY(0.35); }
-    to { transform: scaleY(1); }
+#musicProgressFill {
+    width: 0%;
+    height: 100%;
+    background: #c5ad78;
+    border-radius: 5px;
 }
 </style>
 
 <script>
 const trioMusic = document.getElementById("trioMusic");
 const musicButton = document.getElementById("musicButton");
+const musicProgressFill = document.getElementById("musicProgressFill");
 
 function updateMusicButton() {
     musicButton.classList.toggle("is-playing", !trioMusic.paused);
 
-    const label = trioMusic.paused
-        ? "Riproduci la musica"
-        : "Metti in pausa la musica";
-
-    musicButton.setAttribute("aria-label", label);
-    musicButton.setAttribute("title", label);
+    musicButton.setAttribute(
+        "aria-label",
+        trioMusic.paused ? "Riproduci musica" : "Metti in pausa"
+    );
 }
 
-// Tentativo di avvio automatico
+function updateMusicProgress() {
+    if (trioMusic.duration) {
+        const progress =
+            (trioMusic.currentTime / trioMusic.duration) * 100;
+
+        musicProgressFill.style.width = progress + "%";
+    }
+}
+
 window.addEventListener("load", () => {
     trioMusic.play()
-        .then(() => {
-            updateMusicButton();
-        })
-        .catch(() => {
-            updateMusicButton();
-        });
+        .then(updateMusicButton)
+        .catch(updateMusicButton);
 });
 
-// Pulsante play / pausa
 musicButton.addEventListener("click", () => {
     if (trioMusic.paused) {
         trioMusic.play().then(updateMusicButton);
@@ -896,11 +916,12 @@ musicButton.addEventListener("click", () => {
     }
 });
 
-// Aggiornamento automatico dello stato
 trioMusic.addEventListener("play", updateMusicButton);
 trioMusic.addEventListener("pause", updateMusicButton);
+trioMusic.addEventListener("timeupdate", updateMusicProgress);
+trioMusic.addEventListener("loadedmetadata", updateMusicProgress);
+trioMusic.addEventListener("ended", updateMusicProgress);
 </script>
-</body>
 
 <script>
 const menuToggle = document.querySelector(".menu-toggle");
