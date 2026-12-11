@@ -781,7 +781,52 @@ Facebook
 </footer>
 
 
+<audio id="trioMusic" preload="auto">
+    <source src="sigla-trio-spectrum.mp3" type="audio/mpeg">
+</audio>
 
+<button id="musicButton" aria-label="Attiva la musica">
+    ♪ Ascolta Trio Spectrum
+</button>
+
+<style>
+#musicButton {
+    position: fixed;
+    bottom: 22px;
+    right: 20px;
+    z-index: 9999;
+    background: #222;
+    color: #fff;
+    border: 1px solid #aaa;
+    border-radius: 30px;
+    padding: 12px 18px;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+}
+</style>
+
+<script>
+const trioMusic = document.getElementById("trioMusic");
+const musicButton = document.getElementById("musicButton");
+
+musicButton.addEventListener("click", () => {
+    if (trioMusic.paused) {
+        trioMusic.play().then(() => {
+            musicButton.textContent = "Ⅱ Pausa musica";
+        }).catch(error => {
+            console.error("Impossibile avviare la musica:", error);
+        });
+    } else {
+        trioMusic.pause();
+        musicButton.textContent = "♪ Ascolta Trio Spectrum";
+    }
+});
+
+trioMusic.addEventListener("ended", () => {
+    musicButton.textContent = "♪ Ascolta Trio Spectrum";
+});
+</script>
 </body>
 
 <script>
