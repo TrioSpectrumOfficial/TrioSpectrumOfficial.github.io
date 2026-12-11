@@ -794,19 +794,33 @@ Facebook
 
 
 <style>
-#musicButton {
-    position: fixed;
-    bottom: 22px;
-    right: 20px;
-    z-index: 9999;
-    background: #222;
-    color: #fff;
-    border: 1px solid #aaa;
-    border-radius: 30px;
-    padding: 12px 18px;
-    font-size: 13px;
+#musicButton.hero-music-button {
+    position: static !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: fit-content;
+    margin: 22px auto 28px;
+    padding: 8px 16px;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #ffffff;
+    font-size: 14px;
+    letter-spacing: 1px;
     cursor: pointer;
-    letter-spacing: 0.5px;
+    transition: color 0.3s ease;
+}
+
+#musicButton.hero-music-button:hover {
+    color: #c5ad78;
+}
+
+#musicButton .music-icon {
+    font-size: 11px;
+    color: #c5ad78;
 }
 </style>
 
@@ -815,20 +829,28 @@ const trioMusic = document.getElementById("trioMusic");
 const musicButton = document.getElementById("musicButton");
 
 musicButton.addEventListener("click", () => {
+
     if (trioMusic.paused) {
+
         trioMusic.play().then(() => {
-            musicButton.textContent = "Ⅱ Pausa musica";
+            musicButton.innerHTML =
+                '<span class="music-icon">Ⅱ</span> Metti in pausa';
         }).catch(error => {
-            console.error("Impossibile avviare la musica:", error);
+            console.error(error);
         });
+
     } else {
+
         trioMusic.pause();
-        musicButton.textContent = "♪ Ascolta Trio Spectrum";
+
+        musicButton.innerHTML =
+            '<span class="music-icon">▶</span> Ascolta il Trio';
     }
 });
 
 trioMusic.addEventListener("ended", () => {
-    musicButton.textContent = "♪ Ascolta Trio Spectrum";
+    musicButton.innerHTML =
+        '<span class="music-icon">▶</span> Ascolta il Trio';
 });
 </script>
 </body>
