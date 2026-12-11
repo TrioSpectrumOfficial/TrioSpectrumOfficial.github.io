@@ -75,9 +75,11 @@
 <p>Ensemble italiano di Bayan</p>
 
 <button id="musicButton" class="hero-music-button"
-        aria-label="Ascolta Trio Spectrum">
-    <span class="music-icon">▶</span>
-    <span class="music-text">Ascolta il Trio</span>
+        type="button" aria-label="Riproduci la musica"
+        title="Riproduci la musica">
+    <span class="music-symbol" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+    </span>
 </button>
 
 <img src="images/images/images/trio-spectrum.jpg"
@@ -795,32 +797,66 @@ Facebook
 
 <style>
 #musicButton.hero-music-button {
-    position: static !important;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    width: fit-content;
-    margin: 22px auto 28px;
-    padding: 8px 16px;
-    background: transparent !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    color: #ffffff;
-    font-size: 14px;
-    letter-spacing: 1px;
+    width: 42px;
+    height: 42px;
+    margin: 18px auto 24px;
+    padding: 0;
+    background: transparent;
+    border: none;
     cursor: pointer;
-    transition: color 0.3s ease;
 }
 
-#musicButton.hero-music-button:hover {
-    color: #c5ad78;
+.music-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 24px;
 }
 
-#musicButton .music-icon {
-    font-size: 11px;
-    color: #c5ad78;
+.music-symbol span {
+    display: block;
+    width: 2px;
+    height: 8px;
+    background: #c5ad78;
+    border-radius: 2px;
+}
+
+.music-symbol span:nth-child(2),
+.music-symbol span:nth-child(4) {
+    height: 15px;
+}
+
+.music-symbol span:nth-child(3) {
+    height: 21px;
+}
+
+#musicButton.is-playing .music-symbol span {
+    animation: spectrumSound 0.8s ease-in-out infinite alternate;
+}
+
+#musicButton.is-playing .music-symbol span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+#musicButton.is-playing .music-symbol span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+#musicButton.is-playing .music-symbol span:nth-child(4) {
+    animation-delay: 0.15s;
+}
+
+#musicButton.is-playing .music-symbol span:nth-child(5) {
+    animation-delay: 0.3s;
+}
+
+@keyframes spectrumSound {
+    from { transform: scaleY(0.35); }
+    to { transform: scaleY(1); }
 }
 </style>
 
@@ -829,13 +865,14 @@ const trioMusic = document.getElementById("trioMusic");
 const musicButton = document.getElementById("musicButton");
 
 function updateMusicButton() {
-    if (trioMusic.paused) {
-        musicButton.innerHTML =
-            '<span class="music-icon">▶</span> <span>Ascolta il Trio</span>';
-    } else {
-        musicButton.innerHTML =
-            '<span class="music-icon">Ⅱ</span> <span>Metti in pausa</span>';
-    }
+    musicButton.classList.toggle("is-playing", !trioMusic.paused);
+
+    const label = trioMusic.paused
+        ? "Riproduci la musica"
+        : "Metti in pausa la musica";
+
+    musicButton.setAttribute("aria-label", label);
+    musicButton.setAttribute("title", label);
 }
 
 // Tentativo di avvio automatico
