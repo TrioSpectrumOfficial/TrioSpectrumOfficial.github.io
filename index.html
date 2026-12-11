@@ -787,7 +787,7 @@ Facebook
 </footer>
 
 
-<audio id="trioMusic" preload="auto">
+<audio id="trioMusic" preload="auto" loop>
     <source src="sigla-trio-spectrum.mp3" type="audio/mpeg">
 </audio>
 
@@ -828,30 +828,40 @@ Facebook
 const trioMusic = document.getElementById("trioMusic");
 const musicButton = document.getElementById("musicButton");
 
-musicButton.addEventListener("click", () => {
-
+function updateMusicButton() {
     if (trioMusic.paused) {
-
-        trioMusic.play().then(() => {
-            musicButton.innerHTML =
-                '<span class="music-icon">Ⅱ</span> Metti in pausa';
-        }).catch(error => {
-            console.error(error);
-        });
-
-    } else {
-
-        trioMusic.pause();
-
         musicButton.innerHTML =
-            '<span class="music-icon">▶</span> Ascolta il Trio';
+            '<span class="music-icon">▶</span> <span>Ascolta il Trio</span>';
+    } else {
+        musicButton.innerHTML =
+            '<span class="music-icon">Ⅱ</span> <span>Metti in pausa</span>';
+    }
+}
+
+// Tentativo di avvio automatico
+window.addEventListener("load", () => {
+    trioMusic.play()
+        .then(() => {
+            updateMusicButton();
+        })
+        .catch(() => {
+            updateMusicButton();
+        });
+});
+
+// Pulsante play / pausa
+musicButton.addEventListener("click", () => {
+    if (trioMusic.paused) {
+        trioMusic.play().then(updateMusicButton);
+    } else {
+        trioMusic.pause();
+        updateMusicButton();
     }
 });
 
-trioMusic.addEventListener("ended", () => {
-    musicButton.innerHTML =
-        '<span class="music-icon">▶</span> Ascolta il Trio';
-});
+// Aggiornamento automatico dello stato
+trioMusic.addEventListener("play", updateMusicButton);
+trioMusic.addEventListener("pause", updateMusicButton);
 </script>
 </body>
 
