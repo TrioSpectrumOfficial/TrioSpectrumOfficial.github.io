@@ -837,6 +837,44 @@ if (menuToggle && menu && navigation) {
     }, { passive: true });
 }
 </script>
+<script>
+const trioMusic = document.getElementById("trioMusic");
+const musicButton = document.getElementById("musicButton");
+const musicProgressFill = document.getElementById("musicProgressFill");
 
+function updateMusicButton() {
+    musicButton.classList.toggle("is-playing", !trioMusic.paused);
+
+    musicButton.setAttribute(
+        "aria-label",
+        trioMusic.paused ? "Play music" : "Pause music"
+    );
+}
+
+function updateMusicProgress() {
+    if (trioMusic.duration) {
+        const progress =
+            (trioMusic.currentTime / trioMusic.duration) * 100;
+
+        musicProgressFill.style.width = progress + "%";
+    }
+}
+
+musicButton.addEventListener("click", () => {
+    if (trioMusic.paused) {
+        trioMusic.play()
+            .then(updateMusicButton)
+            .catch(error => console.log("Playback error:", error));
+    } else {
+        trioMusic.pause();
+        updateMusicButton();
+    }
+});
+
+trioMusic.addEventListener("play", updateMusicButton);
+trioMusic.addEventListener("pause", updateMusicButton);
+trioMusic.addEventListener("timeupdate", updateMusicProgress);
+trioMusic.addEventListener("loadedmetadata", updateMusicProgress);
+</script>
 
 </html>
